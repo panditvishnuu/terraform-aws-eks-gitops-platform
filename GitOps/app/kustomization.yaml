@@ -14,7 +14,7 @@ resources:
 images:
 - name: cloudforge-client
   newName: 240783391682.dkr.ecr.ap-south-1.amazonaws.com/cloudforge/cloudforge-ecr
-  newTag: client-29eeb42a0b173428977e59158541d8b782f20dc0
+  newTag: client-3fec16f3d3aa681f514514f3330f2a43565f9afe
 - name: cloudforge-server
   newName: 240783391682.dkr.ecr.ap-south-1.amazonaws.com/cloudforge/cloudforge-ecr
-  newTag: server-29eeb42a0b173428977e59158541d8b782f20dc0
+  newTag: server-3fec16f3d3aa681f514514f3330f2a43565f9afe
