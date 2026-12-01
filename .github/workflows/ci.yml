@@ -5,8 +5,8 @@ on:
   pull_request:
 
 permissions:
-  contents: read
-
+  contents: write
+  id-token: write
 
 jobs:
   validate-terraform:
@@ -77,7 +77,7 @@ jobs:
     if: github.event_name == 'push' && github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      contents: write
       id-token: write
     env:
       ECR_REPOSITORY: cloudforge/cloudforge-ecr
@@ -132,3 +132,30 @@ jobs:
             --tag "$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG" \
             Application
           docker push "$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG"
+
+      - name: Set up Kustomize
+        uses: imranismail/setup-kustomize@v2
+
+      - name: Update GitOps image tags
+        working-directory: GitOps/app
+        env:
+          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+        run: |
+          kustomize edit set image \
+            cloudforge-server=$ECR_REGISTRY/$ECR_REPOSITORY:server-${GITHUB_SHA} \
+            cloudforge-client=$ECR_REGISTRY/$ECR_REPOSITORY:client-${GITHUB_SHA}
+
+      - name: Commit GitOps changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add GitOps/app/kustomization.yaml
+
+          if git diff --cached --quiet; then
+            echo "No GitOps changes detected"
+            exit 0
+          fi
+
+          git commit -m "chore(gitops): update images to ${GITHUB_SHA}"
+          git push origin HEAD:${GITHUB_REF_NAME}

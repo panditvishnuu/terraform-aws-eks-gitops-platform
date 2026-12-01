@@ -1,3 +1,4 @@
+apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: relay-server
@@ -14,7 +15,7 @@ spec:
     spec:
       containers:
         - name: relay-server
-          image: 240783391682.dkr.ecr.ap-south-1.amazonaws.com/cloudforge/cloudforge-ecr:server-26a71bc45edfcc6a2ba685e04444568b106e61f1
+          image: cloudforge-server:latest
           env:
             - name: CLIENT_ORIGIN
               value: http://localhost:8080
